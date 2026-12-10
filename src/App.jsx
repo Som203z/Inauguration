@@ -3,7 +3,7 @@ import stageImage from './stage.png';
 // Edit all three systems here.
 const systems = [
     { title: 'PF & Pension Management System', organisation: 'National Pension & Provident Fund', chief: 'Hon’ble Chief Guest', honour: 'Guest of Honour', date: '17 December 2026', credit: 'Developed by NPPF' },
-    { title: 'Real EState', organisation: 'National Pension & Provident Fund', chief: 'Hon’ble Chief Guest', honour: 'Guest of Honour', date: '17 December 2026', credit: 'Developed by NPPF' },
+    { title: 'Real Estate', organisation: 'National Pension & Provident Fund', chief: 'Hon’ble Chief Guest', honour: 'Guest of Honour', date: '17 December 2026', credit: 'Developed by NPPF' },
     { title: 'Enterprise Resource Planning (ERP) ', organisation: 'National Pension & Provident Fund', chief: 'Hon’ble Chief Guest', honour: 'Guest of Honour', date: '17 December 2026', credit: 'Developed by NPPF' }
 ];
 // Must match the closing speed in style.css (.closed-curtain transition, 1.2s)
