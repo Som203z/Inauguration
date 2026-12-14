@@ -1,19 +1,23 @@
 import React, { useEffect, useState, useRef, useMemo } from 'react';
 import stageImage from './stage.png';
 import logo from './Nppf_logo.png';
+import './ribbon.css';
 
 // Edit all three systems here.
 const systems = [
-    { title: 'PF & Pension Management System', organisation: 'National Pension & Provident Fund', chief: 'Hon’ble Chief Guest', honour: 'Guest of Honour', date: '17 December 2026', credit: 'Developed by NPPF' },
-    { title: 'Real Estate', organisation: 'National Pension & Provident Fund', chief: 'Hon’ble Chief Guest', honour: 'Guest of Honour', date: '17 December 2026', credit: 'Developed by NPPF' },
+    { title: 'Pension and PF Management System', organisation: 'National Pension & Provident Fund', chief: 'Hon’ble Chief Guest', honour: 'Guest of Honour', date: '17 December 2026', credit: 'Developed by NPPF' },
+    { title: 'Real Estate Management System (REMS)', organisation: 'National Pension & Provident Fund', chief: 'Hon’ble Chief Guest', honour: 'Guest of Honour', date: '17 December 2026', credit: 'Developed by NPPF' },
     { title: 'Enterprise Resource Planning (ERP)', organisation: 'National Pension & Provident Fund', chief: 'Hon’ble Chief Guest', honour: 'Guest of Honour', date: '17 December 2026', credit: 'Developed by NPPF' }
 ];
 
 // Must match the closing speed in style.css (.closed-curtain transition, 1.2s)
 const CLOSE_MS = 1200;
+// Time for the scissors to snip and the ribbon to fall before the curtains part
+const CUT_MS = 1900;
 
 export default function App() {
     const [index, setIndex] = useState(0);
+    const [cut, setCut] = useState(false);
     const [opened, setOpened] = useState(false);
     const [burst, setBurst] = useState(0);
     const stage = useRef(null);
@@ -31,18 +35,32 @@ export default function App() {
         kind: i % 4 === 0 ? 'glint' : 'petal'
     })), []);
 
+    // Cut the ribbon first, then open the curtains
     const open = () => {
-        if (!opened && !busy.current) {
+        if (cut || busy.current) return;
+        busy.current = true;
+        setCut(true);
+        timer.current = setTimeout(() => {
             setOpened(true);
             setBurst(x => x + 1);
-        }
+            busy.current = false;
+        }, CUT_MS);
+    };
+
+    // Close the curtains and restore the ribbon
+    const reset = () => {
+        clearTimeout(timer.current);
+        busy.current = false;
+        setCut(false);
+        setOpened(false);
     };
 
     const move = (step) => {
         if (busy.current) return;
         const change = () => setIndex(i => (i + step + systems.length) % systems.length);
-        if (!opened) { change(); return; }
+        if (!cut) { change(); return; }
         busy.current = true;
+        setCut(false);
         setOpened(false);
         timer.current = setTimeout(() => { change(); busy.current = false; }, CLOSE_MS);
     };
@@ -53,10 +71,11 @@ export default function App() {
         function onKey(e) {
             if (['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) return;
             if (['Space', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
+            if (e.repeat) return;
             if (e.code === 'Space') open();
             else if (e.code === 'ArrowRight') move(1);
             else if (e.code === 'ArrowLeft') move(-1);
-            else if (e.key.toLowerCase() === 'r') setOpened(false);
+            else if (e.key.toLowerCase() === 'r') reset();
             else if (e.key.toLowerCase() === 'f') {
                 if (document.fullscreenElement) document.exitFullscreen();
                 else stage.current?.requestFullscreen?.();
@@ -64,7 +83,7 @@ export default function App() {
         }
         window.addEventListener('keydown', onKey);
         return () => window.removeEventListener('keydown', onKey);
-    }, [opened]);
+    });
 
     const s = systems[index];
 
@@ -108,10 +127,25 @@ export default function App() {
             <div className="closed-curtain curtain-left" />
             <div className="closed-curtain curtain-right" />
 
+            <div className={'ribbon ' + (cut ? 'cut' : '')} onClick={open} aria-hidden="true">
+                <span className="ribbon-half ribbon-left" />
+                <span className="ribbon-half ribbon-right" />
+                <svg className="scissors" viewBox="0 0 100 130">
+                    {['blade-a', 'blade-b'].map(blade => (
+                        <g key={blade} className={blade}>
+                            <path d="M45 62 L50 4 L55 62 Z" fill="#e8edf0" stroke="#6d777d" />
+                            <path d="M50 60 V92" stroke="#d9a62e" strokeWidth="8" />
+                            <circle cx="50" cy="108" r="15" fill="none" stroke="#d9a62e" strokeWidth="7" />
+                        </g>
+                    ))}
+                    <circle cx="50" cy="60" r="4" fill="#6d777d" />
+                </svg>
+            </div>
+
             <div className="corner-controls">
                 <button onClick={() => move(-1)} aria-label="Previous system">‹</button>
-                <button onClick={() => (opened ? setOpened(false) : open())} aria-label={opened ? 'Close curtains' : 'Open curtains'}>
-                    {opened ? 'Close' : 'Open'}
+                <button onClick={() => (cut ? reset() : open())}>
+                    {cut ? 'Close' : 'Cut ribbon'}
                 </button>
                 <button onClick={() => move(1)} aria-label="Next system">›</button>
             </div>
