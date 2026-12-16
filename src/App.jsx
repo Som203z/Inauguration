@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useRef, useMemo } from 'react';
 import stageImage from './stage.png';
-import logo from './Nppf_logo.png';
+import logo from './Image.jpg';
 import './ribbon.css';
 
 // Edit all three systems here.

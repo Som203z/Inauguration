@@ -12,7 +12,7 @@ body,
 }
 
 body {
-    font-family: Georgia, 'Times New Roman', serif;
+    font-family: Arial, Helvetica, sans-serif;
 }
 
 .stage {
@@ -255,7 +255,7 @@ body {
     color: #fff5d6;
     border-radius: 20px;
     padding: 6px 10px;
-    font: 12px system-ui;
+    font: 12px Arial, Helvetica, sans-serif;
 }
 
 .corner-controls button:focus-visible {
