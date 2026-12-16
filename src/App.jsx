@@ -1,19 +1,22 @@
 import React, { useEffect, useState, useRef, useMemo } from 'react';
 import stageImage from './stage.png';
 import logo from './Image.jpg';
+import { playCeremony } from './sounds';
 import './ribbon.css';
 
 // Edit all three systems here.
 const systems = [
-    { title: 'Pension and PF Management System', organisation: 'National Pension & Provident Fund', chief: 'Hon’ble Chief Guest', honour: 'Guest of Honour', date: '17 December 2026', credit: 'Developed by NPPF' },
-    { title: 'Real Estate Management System (REMS)', organisation: 'National Pension & Provident Fund', chief: 'Hon’ble Chief Guest', honour: 'Guest of Honour', date: '17 December 2026', credit: 'Developed by NPPF' },
-    { title: 'Enterprise Resource Planning (ERP)', organisation: 'National Pension & Provident Fund', chief: 'Hon’ble Chief Guest', honour: 'Guest of Honour', date: '17 December 2026', credit: 'Developed by NPPF' }
+    { title: 'Pension and PF Management System', organisation: 'National Pension & Provident Fund', chief: 'Hon’ble Chief Guest', honour: 'Dasho Karma Yonten', date: '18 December 2026', credit: 'Developed & Implemented by NGN Technologies Pvt. Ltd.' },
+    { title: 'Real Estate Management System (REMS)', organisation: 'National Pension & Provident Fund', chief: 'Hon’ble Chief Guest', honour: 'Dasho Karma Yonten', date: '18 December 2026', credit: 'Developed & Implemented by NGN Technologies Pvt. Ltd.' },
+    { title: 'SAP Business One & HR Station (ERP)', organisation: 'National Pension & Provident Fund', chief: 'Hon’ble Chief Guest', honour: 'Dasho Karma Yonten', date: '18 December 2026', credit: 'Developed & Implemented by Zealous System Pvt. Ltd.' }
 ];
 
 // Must match the closing speed in style.css (.closed-curtain transition, 1.2s)
 const CLOSE_MS = 1200;
 // Time for the scissors to snip and the ribbon to fall before the curtains part
 const CUT_MS = 1900;
+// When the snip sound plays, in seconds after pressing
+const SNIP_AT = 0.5;
 
 export default function App() {
     const [index, setIndex] = useState(0);
@@ -23,6 +26,7 @@ export default function App() {
     const stage = useRef(null);
     const timer = useRef(null);
     const busy = useRef(false);
+    const stopSound = useRef(null);
 
     const particles = useMemo(() => Array.from({ length: 55 }, (_, i) => ({
         id: i,
@@ -35,11 +39,18 @@ export default function App() {
         kind: i % 4 === 0 ? 'glint' : 'petal'
     })), []);
 
+    const silence = () => {
+        stopSound.current?.();
+        stopSound.current = null;
+    };
+
     // Cut the ribbon first, then open the curtains
     const open = () => {
         if (cut || busy.current) return;
         busy.current = true;
         setCut(true);
+        silence();
+        stopSound.current = playCeremony(SNIP_AT, CUT_MS / 1000);
         timer.current = setTimeout(() => {
             setOpened(true);
             setBurst(x => x + 1);
@@ -50,6 +61,7 @@ export default function App() {
     // Close the curtains and restore the ribbon
     const reset = () => {
         clearTimeout(timer.current);
+        silence();
         busy.current = false;
         setCut(false);
         setOpened(false);
@@ -60,12 +72,16 @@ export default function App() {
         const change = () => setIndex(i => (i + step + systems.length) % systems.length);
         if (!cut) { change(); return; }
         busy.current = true;
+        silence();
         setCut(false);
         setOpened(false);
         timer.current = setTimeout(() => { change(); busy.current = false; }, CLOSE_MS);
     };
 
-    useEffect(() => () => clearTimeout(timer.current), []);
+    useEffect(() => () => {
+        clearTimeout(timer.current);
+        silence();
+    }, []);
 
     useEffect(() => {
         function onKey(e) {
@@ -94,7 +110,7 @@ export default function App() {
                 <div className="plaque-text">
                     <div className="organisation">{s.organisation}</div>
                     <h1>{s.title}</h1>
-                    <p className="inaugurated">Inaugurated by</p>
+                    <p className="inaugurated">Launched by</p>
                     <div className="guests">
                         <strong>{s.chief}</strong>
                         <strong>{s.honour}</strong>
