@@ -16,7 +16,7 @@ for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
 export function playCeremony(snipAt, clapAt, clapLength = 8) {
     ctx.resume();
     const now = ctx.currentTime;
-    const playing = [];code
+    const playing = [];
     let stopped = false;
 
     // Connects a sound with a volume that fades away, then plays it
